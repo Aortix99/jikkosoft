@@ -1,0 +1,55 @@
+create table users (
+	user_id int auto_increment primary key,
+	full_name varchar(50) not null,
+	email varchar(75) not null,
+	password_hash varchar(200) not null,
+	status boolean,
+    rol boolean, // 1 adminsitrador, 0 user normal
+	created_at timestamp,
+	updated_at timestamp
+);
+
+CREATE TABLE posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    content TEXT NOT NULL,
+    stauts boolean, // 1 publico, 0 privado
+    created_at TIMESTAMP,
+    updated_at TIMESTAMp,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+CREATE TABLE comments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL,
+    user_id INT NOT NULL,
+    parent_id INT NULL,
+    content TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (parent_id) REFERENCES comments(id) ON DELETE CASCADE // aqui use relacion recursi vapar no crear otra tabla dentro de la bd para tenre todos los datos centrados creo jajaaja
+);
+
+CREATE TABLE tags (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE post_tags (
+    post_id INT NOT NULL,
+    tag_id INT NOT NULL,
+    PRIMARY KEY (post_id, tag_id),
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+    FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+);
+
+
+se manejan las etiquetas tipo maestras para tener control sobre las relaciones ya 
+que si agregamos las etiquetas a un post condenamos a que el post solo tenga
+una etiqueta y no varias y no se agrega un json ya que no se tendra control sobre las
+realciones de las etiquetas 
+
+un usuario tiene muchos pos, un usuario tiene muchos comentarios,
+un post tiene muchas etiquetas y un post tiene mcuhos comentarios, 

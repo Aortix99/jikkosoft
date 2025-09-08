@@ -1,0 +1,86 @@
+// ojo este cdigo es pensado para realizar la gestion de la biblioteca como si fuese gestionada de la forma antigua
+// el modelo de entidad realcione sta pensada en una appicacion que pueda manejar usuarios y libros
+// y que los usuarios puedan tener diferentes roles (admin, user) y permisos asociados a esos roles
+// por ejemplo, solo los usuarios con rol 'admin' pueden agregar o eliminar libros
+// mientras que los usuarios con rol 'user' pueden solo prestar libros
+// y que al final se realice solicitud de prestado y el administrador pueda autorizar o no esa solicitud
+
+
+
+class Book {
+  constructor(id, title, author) {
+    this.id = id;
+    this.title = title;
+    this.author = author;
+    this.isBorrowed = false;
+  }
+}
+
+class Member {
+  constructor(id, name, role) {
+    this.id = id;
+    this.name = name;
+    this.role = role;
+  }
+}
+
+class Library {
+  constructor() {
+    this.books = [];
+    this.members = [];
+  }
+
+  addMember(member) {
+    this.members.push(member);
+  }
+
+  addBook(member, book) {
+    if (member.role !== "admin") {
+      console.log(`El usuario ${member.name} no tiene permisos para agregar libros.`);
+      return;
+    }
+    this.books.push(book);
+    console.log(`Libro agregado: "${book.title}" por ${book.author}`);
+  }
+
+  borrowBook(member, bookId) {
+    const book = this.books.find(b => b.id === bookId);
+    if (!book) {
+      console.log(`El libro con ID ${bookId} no existe.`);
+      return;
+    }
+
+    if (book.isBorrowed) {
+      console.log(` El libro "${book.title}" ya está prestado.`);
+      return;
+    }
+
+    book.isBorrowed = true;
+    console.log(` ${member.name} prestó el libro "${book.title}".`);
+  }
+
+  listBooks() {
+    console.log(" Lista de libros en la biblioteca:");
+    this.books.forEach(b => {
+      console.log(`- [${b.id}] ${b.title} (${b.author}) ${b.isBorrowed ? "Prestado" : "Disponible"}`);
+    });
+  }
+}
+const myLibrary = new Library();
+
+const admin = new Member(1, "Ana (Admin)", "admin");
+const user = new Member(2, "Carlos (User)", "user");
+
+myLibrary.addMember(admin);
+myLibrary.addMember(user);
+
+myLibrary.addBook(admin, new Book(1, "Cien Años de Soledad", "Gabriel García Márquez"));
+myLibrary.addBook(admin, new Book(2, "El Quijote", "Miguel de Cervantes"));
+
+
+myLibrary.listBooks();
+
+myLibrary.borrowBook(user, 1);
+myLibrary.borrowBook(user, 1);
+
+myLibrary.listBooks();
